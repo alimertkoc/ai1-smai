@@ -119,8 +119,8 @@ class Doc:
         if not hits: return None
         n, y = pr["a"]; first = [h for h in hits if abs(h[0] - y - 3) < 4 and h[2] in s.L[n]]
         v = first[0][1] if first else sum(h[1] for h in hits)
-        # Eski sınavlarda toplam puan başlığın biraz altında ve alt puanlarla birlikte yazar.
-        if not first and len(hits) > 2 and hits[0][1] * 2 == v: v /= 2
+        # SS20 sınavında toplam puan başlığın biraz altında ve alt puanlarla birlikte yazar.
+        if "SS20" in s.d.name and not first and len(hits) > 2 and hits[0][1] * 2 == v: v /= 2
         return int(v) if v == int(v) else v
 
 def squeeze(parts, gap=20):

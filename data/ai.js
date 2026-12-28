@@ -2494,7 +2494,7 @@
 "exam": "ss24-retake",
 "num": "1.1",
 "title": "Python",
-"pts": 4,
+"pts": 8,
 "topic": "prob",
 "q": [
 "img/ai/ss24-retake-01-q.webp"
@@ -3634,7 +3634,7 @@
 "exam": "ws2223-retake",
 "num": "5.1",
 "title": "Propositional Logic",
-"pts": 3,
+"pts": 6,
 "topic": "prop",
 "q": [
 "img/ai/ws2223-retake-07-q.webp"

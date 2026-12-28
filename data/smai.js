@@ -1218,7 +1218,7 @@
 "exam": "hw",
 "num": "4.7",
 "title": "Set Operations",
-"pts": 2,
+"pts": 4,
 "topic": "sml",
 "q": [
 "img/smai/hw-26-q.webp"
@@ -1411,7 +1411,7 @@
 "exam": "hw",
 "num": "6.5",
 "title": "Number of Paths",
-"pts": 4,
+"pts": 8,
 "topic": "graphs",
 "q": [
 "img/smai/hw-39-q.webp"
