@@ -254,7 +254,7 @@ fun sum leaf = 0
 <li><b>Phrase structure grammar</b> ⟨N, Σ, P, S⟩: nonterminal'ler, terminal'ler, üretim kuralları, başlangıç sembolü. L(G), S'den türetilebilen terminal dizileridir.</li>
 </ul>
 <table><tr><th>Chomsky türü</th><th>Kural biçimi</th><th>Örnek dil</th></tr>
-<tr><td>3 regular</td><td>A → a, A → aB</td><td>a*b*</td></tr><tr><td>2 context-free</td><td>solda tek nonterminal</td><td>aⁿbⁿ</td></tr><tr><td>1 context-sensitive</td><td>kural diziyi kısaltmaz</td><td>aⁿbⁿcⁿ</td></tr><tr><td>0 unrestricted</td><td>kısıt yok</td><td>recursively enumerable</td></tr></table>
+<tr><td>3 regular</td><td>A → a, A → Ba (sol tarafa doğru)</td><td>a*b*</td></tr><tr><td>2 context-free</td><td>solda tek nonterminal</td><td>aⁿbⁿ</td></tr><tr><td>1 context-sensitive</td><td>kural diziyi kısaltmaz</td><td>aⁿbⁿcⁿ</td></tr><tr><td>0 unrestricted</td><td>kısıt yok</td><td>recursively enumerable</td></tr></table>
 <ul>
 <li><b>Parse tree:</b> kök S, iç düğümler nonterminal, yapraklar soldan sağa cümle. Birden çok parse tree'si olan cümle varsa gramer <i>ambiguous</i>'tur.</li>
 <li><b>Parsing:</b> top-down S'den cümleye, bottom-up cümleden S'ye ilerler.</li>

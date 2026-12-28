@@ -6,7 +6,7 @@ const KEY = "ai-smai-v1";
 let S = {rate:{}, note:{}, star:{}, part:"AI1"};
 try { S = Object.assign(S, JSON.parse(localStorage.getItem(KEY))); } catch {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
-const TABS = [["konular","Konular"],["sinavlar","Sınavlar ve ödevler"],["sorular","Tüm sorular"],["kaynaklar","Kaynaklar"]];
+const TABS = [["konular","Konular"],["sinavlar","Sınavlar ve ödevler"],["sorular","Tüm sorular"],["analiz","Sınav analizi"],["kaynaklar","Kaynaklar"]];
 // AI dersinde AI 1 / AI 2 dönem seçimi
 const inPart = x => !c.parts.length || !S.part || x.part === S.part;
 const parts = () => c.parts.length ? `<div class="row" role="group" aria-label="Dönem">${[...c.parts, ""].map(p => `<button type="button" data-part="${p}" aria-pressed="${(S.part || "") === p}">${p ? p.replace("AI", "AI ") : "İkisi"}</button>`).join("")}</div>` : "";
@@ -33,11 +33,11 @@ const V = {
     const ps = queue = c.problems.filter(p => p.topic === t.id);
     main.innerHTML = `<h1>${esc(t.title)}</h1>${t.html ? `<div class="notes">${t.html}</div>` : ""}
       ${["Notlar","Slaytlar"].map(k => { const x = t.toc.filter(l => l.kind === k); return x.length ? `<details><summary>${k}: ilgili bölümler (PDF)</summary><ul class="list">${x.map(l => `<li><a target="_blank" href="${esc(l.href)}"><span class="t">${l.top ? `<b>${esc(l.num)} ${esc(l.title)}</b>` : `${esc(l.num)} ${esc(l.title)}`}</span><span class="r">s. ${l.href.split("=").pop()}</span></a></li>`).join("")}</ul></details>` : ""; }).join("")}
-      ${[["exam","Çıkmış sınav soruları"],["hw","Ödev soruları"]].map(([k,h]) => { const x = ps.filter(p => exam(p.exam).kind === k); return x.length ? `<h2>${h}</h2>${progress(x)}${plist(x)}` : ""; }).join("")}`;
+      ${[["exam","Çıkmış sınav soruları"],["extra","Ekstra çalışma soruları"],["hw","Ödev soruları"]].map(([k,h]) => { const x = ps.filter(p => exam(p.exam).kind === k); return x.length ? `<h2>${h}</h2>${progress(x)}${plist(x)}` : ""; }).join("")}`;
   },
   sinavlar() {
-    main.innerHTML = `<h1>Çıkmış sınavlar ve ödevler</h1>${parts()}` + [["exam","Sınavlar"],["hw","Ödevler"]].map(([k, h]) => `<h2>${h}</h2><ol class="list">${c.exams.filter(e => e.kind === k && inPart(e)).map(e => {
-      const ps = c.problems.filter(p => p.exam === e.id), none = ps.every(p => !p.a.length);
+    main.innerHTML = `<h1>Çıkmış sınavlar ve ödevler</h1>${parts()}` + [["exam","Sınavlar"],["extra","Denemeler (ekstra, resmi değil)"],["hw","Ödevler"]].map(([k, h]) => `<h2>${h}</h2><ol class="list">${c.exams.filter(e => e.kind === k && inPart(e)).map(e => {
+      const ps = c.problems.filter(p => p.exam === e.id), none = ps.every(p => !p.a.length && !p.ah);
       return `<li><a href="${link("sinav",e.id)}"><span class="t">${esc(ename(e))}${none ? ' <span class="mute">(çözümü yayımlanmamış)</span>' : ""}</span><span class="r">${ps.filter(p => S.rate[p.id]).length} / ${ps.length} soru</span></a></li>`; }).join("")}</ol>`).join("");
   },
   sinav() {
@@ -54,7 +54,7 @@ const V = {
     const f = filters[cid] ||= {q:"", t:"", r:"", k:"exam"};
     main.innerHTML = `<h1>Tüm sorular</h1>${parts()}<div class="row"><input id="q" type="search" placeholder="Soru ara" aria-label="Soru ara" value="${esc(f.q)}">
       <select id="t" aria-label="Konu"><option value="">Tüm konular</option>${c.topics.filter(inPart).map(t => `<option value="${esc(t.id)}">${esc(t.title)}</option>`).join("")}</select>
-      <select id="k" aria-label="Kaynak"><option value="exam">Sınav soruları</option><option value="hw">Ödev soruları</option><option value="">Sınav ve ödev</option></select>
+      <select id="k" aria-label="Kaynak"><option value="exam">Sınav soruları</option><option value="hw">Ödev soruları</option><option value="extra">Ekstra sorular</option><option value="">Hepsi</option></select>
       <select id="r" aria-label="Durum"><option value="">Hepsi</option><option value="new">Bakılmadı</option><option value="bad">Çözemedim</option><option value="mid">Zorlandım</option><option value="ok">Çözdüm</option><option value="star">Yıldızlı</option></select>
       <button id="rnd" class="primary" type="button">Karışık çalış</button></div><div id="out"></div>`;
     $("#t").value = f.t; $("#r").value = f.r; $("#k").value = f.k; if ($("#t").selectedIndex < 0) $("#t").value = "";
@@ -77,9 +77,9 @@ const V = {
     const i = queue.indexOf(p), prev = queue[i-1], next = queue[i+1], t = topic(p.topic), e = exam(p.exam);
     main.innerHTML = `<div class="row mute"><a href="${link("sinav",e.id)}">${esc(ename(e))}</a>${t ? `<a href="${link("konu",t.id)}">${esc(t.title)}</a>` : ""}<span>${i+1} / ${queue.length}</span><span class="timer" id="timer"></span></div>
       <h1>${esc(p.num)} ${esc(p.title)}${p.pts ? ` <span class="mute">(${p.pts} puan)</span>` : ""}</h1>
-      <div class="sheet">${imgs(p.q,"Soru: " + p.title)}</div>
+      ${p.qh ? `<div class="sheet txt" lang="en">${p.qh}</div>` : `<div class="sheet">${imgs(p.q,"Soru: " + p.title)}</div>`}
       <label for="note">Cevabım</label><textarea id="note" placeholder="Çözümünü buraya yazabilirsin; tarayıcıda saklanır.">${esc(S.note[p.id])}</textarea>
-      <div class="row">${p.a.length ? `<button id="show" class="primary" type="button" aria-expanded="false">Cevabı göster</button>` : `<span class="mute">Hoca bu soru için çözüm yayımlamamış.</span>`}
+      <div class="row">${p.a.length || p.ah ? `<button id="show" class="primary" type="button" aria-expanded="false">Cevabı göster</button>` : `<span class="mute">Hoca bu soru için çözüm yayımlamamış.</span>`}
         <button id="star" type="button" aria-pressed="${!!S.star[p.id]}">${S.star[p.id] ? "★ Yıldızlı" : "☆ Yıldızla"}</button></div>
       <div id="ans"></div>
       <div class="row rate" role="group" aria-label="Nasıl geçti?">${[["ok","Çözdüm"],["mid","Zorlandım"],["bad","Çözemedim"]].map(([k,l]) => `<button type="button" class="${k}-t" data-r="${k}" aria-pressed="${S.rate[p.id] === k}">${l}</button>`).join("")}</div>
@@ -88,13 +88,34 @@ const V = {
     // Cevap yalnızca istenince sayfaya eklenir.
     if ($("#show")) $("#show").onclick = ev => { const open = ev.target.getAttribute("aria-expanded") !== "true";
       ev.target.setAttribute("aria-expanded", open); ev.target.textContent = open ? "Cevabı gizle" : "Cevabı göster";
-      $("#ans").innerHTML = open ? `<div class="sheet answer">${imgs(p.a,"Çözüm: " + p.title)}</div>` : ""; };
+      $("#ans").innerHTML = open ? p.ah ? `<div class="sheet txt answer" lang="en">${p.ah}</div>` : `<div class="sheet answer">${imgs(p.a,"Çözüm: " + p.title)}</div>` : ""; };
     $("#star").onclick = ev => { S.star[p.id] ? delete S.star[p.id] : S.star[p.id] = 1; save();
       ev.target.textContent = S.star[p.id] ? "★ Yıldızlı" : "☆ Yıldızla"; ev.target.setAttribute("aria-pressed", !!S.star[p.id]); };
     main.querySelectorAll("[data-r]").forEach(b => b.onclick = () => { const k = b.dataset.r;
       S.rate[p.id] === k ? delete S.rate[p.id] : S.rate[p.id] = k; save();
       main.querySelectorAll("[data-r]").forEach(x => x.setAttribute("aria-pressed", S.rate[p.id] === x.dataset.r)); });
     tick();
+  },
+  analiz() {
+    const ex = c.exams.filter(e => e.kind === "exam" && e.part !== "AI2"), extra = c.exams.filter(e => e.kind === "extra");
+    const sum = a => a.reduce((s, p) => s + (p.pts || 0), 0), of = (e, t) => c.problems.filter(p => p.exam === e.id && (!t || p.topic === t)), num = x => String(Math.round(x * 10) / 10).replace(".", ",");
+    const total = Object.fromEntries(ex.map(e => [e.id, sum(of(e))])), one = ex.length === 1;
+    const rows = of(extra[0]).map(p => { const t = topic(p.topic), cells = ex.map(e => { const ps = of(e, t.id); return {e, ps, pts:sum(ps), share:sum(ps) / total[e.id]}; }), hit = cells.filter(x => x.ps.length);
+      return {t, cells, hit, avg:cells.reduce((s, x) => s + x.share, 0) / ex.length, lo:Math.min(...hit.map(x => x.pts)), hi:Math.max(...hit.map(x => x.pts)), hw:c.problems.filter(q => q.topic === t.id && exam(q.exam).kind === "hw").length}; });
+    const top = Math.max(...rows.flatMap(r => r.cells.map(x => x.share))), short = e => e.title.replace(/20(\d\d)/, "$1").replace(/ (Sınav|Bütünleme).*/, (_, k) => `<br>${k === "Sınav" ? "Sınav" : "Büt."}`);
+    const note = c.analysis, rank = [...rows].sort((a, b) => b.avg - a.avg), wide = Math.max(...rows.map(r => r.avg));
+    main.innerHTML = `<h1>Sınav analizi: ${one ? "SMAI" : "AI 1"}</h1>${note.intro}
+      <h2>Hangi sınavda, hangi soruda?</h2>
+      <p class="mute">Satırlar sınavdaki konu sırasında. Hücrede soru numarası ve puanı var; soruya gitmek için tıkla. Hücre rengi ne kadar belirginse konunun o sınavdaki puan payı o kadar yüksek.</p>
+      <div class="scroll" tabindex="0" role="region" aria-label="Konu ve sınav tablosu"><table class="matrix"><thead><tr><th scope="col">Konu</th>${ex.map(e => `<th scope="col"><a href="${link("sinav",e.id)}">${short(e)}</a></th>`).join("")}${one ? '<th scope="col">Ödevde</th>' : ""}</tr></thead><tbody>
+      ${rows.map(r => `<tr><th scope="row"><a href="${link("konu",r.t.id)}">${esc(r.t.title)}</a></th>${r.cells.map(x => x.ps.length ? `<td style="--w:${Math.round(8 + 37 * x.share / top)}%" title="${esc(x.e.title)}, ${esc(r.t.title)}: ${num(x.pts)} puan, sınavın %${Math.round(100 * x.share)}'i">${x.ps.map(p => `<a href="${link("soru",p.id)}" title="${esc(p.num + " " + p.title)}">${esc(p.num)} <small>${num(p.pts || 0)}p</small></a>`).join("")}</td>` : '<td class="none">–</td>').join("")}${one ? `<td class="none">${r.hw} soru</td>` : ""}</tr>`).join("")}
+      </tbody><tfoot><tr><th scope="row">Toplam puan</th>${ex.map(e => `<td>${num(total[e.id])}</td>`).join("")}${one ? "<td></td>" : ""}</tr></tfoot></table></div>
+      <h2>Puanın konulara dağılımı</h2><p class="mute">${one ? "SS 2025 sınavındaki pay" : `${ex.length} sınavın ortalaması (sorulmadığı sınavda 0 sayıldı)`}, büyükten küçüğe.</p>
+      <div class="shares">${rank.map(r => `<span>${esc(r.t.title)}</span><i title="${esc(r.t.title)}: %${num(100 * r.avg)}"><b style="width:${100 * r.avg / wide}%"></b></i><span class="r">%${Math.round(100 * r.avg)}</span>`).join("")}</div>
+      <h2>Konu konu: ne soruluyor, 5 ekstra soru</h2>${note.extra}
+      ${rows.map(r => { const ps = c.problems.filter(p => p.topic === r.t.id && exam(p.exam).kind === "extra"); return `<section><h3>${esc(r.t.title)}</h3><p class="mute">${one ? `${num(r.hi)} puan` : `${r.hit.length} / ${ex.length} sınavda, ${r.lo === r.hi ? num(r.lo) : num(r.lo) + "–" + num(r.hi)} puan`}</p><p>${note.topics[r.t.id]}</p>${plist(ps)}</section>`; }).join("")}
+      <h2>Aynı sorular deneme sınavı olarak</h2><p class="mute">Her denemede her konudan bir soru var, sınavdaki sırayla. Gerçek sınavdan biraz kısalar.</p><ol class="list">${extra.map(e => `<li><a href="${link("sinav",e.id)}"><span class="t">${esc(e.title)}</span><span class="r">${of(e).length} soru · ${num(sum(of(e)))} p · ${e.minutes} dk</span></a></li>`).join("")}</ol>`;
+    queue = rows.flatMap(r => c.problems.filter(p => p.topic === r.t.id && exam(p.exam).kind === "extra"));
   },
   kaynaklar() {
     const g = {}; (c.resources || []).forEach(r => (g[r.group] ||= []).push(r));

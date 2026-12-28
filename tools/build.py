@@ -7,6 +7,8 @@ from pathlib import Path
 import pymupdf as F
 from PIL import Image, ImageChops, ImageDraw
 sys.path.insert(0, str(Path(__file__).parent))
+import practice
+from analysis import ANALYSIS
 from topics import TOPICS, classify
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -212,7 +214,8 @@ def main():
     for cid, c in data.items():
         c["topics"] = [dict(id=t["id"], title=t["title"], part=t.get("part", ""), html=notes[f"{cid}-{t['id']}"], toc=toc(cid, t)) for t in TOPICS[cid]]
         mine = [r for r, j in zip(res, jobs()) if j[0] == cid]
-        c["exams"] = [r[0] for r in mine]; c["problems"] = [p for r in mine for p in r[1]]; c["resources"] = resources(cid)
+        c["exams"] = [r[0] for r in mine]; c["problems"] = [p for r in mine for p in r[1]]; c["resources"] = resources(cid); c["analysis"] = ANALYSIS[cid]
+        ex, ps = practice.sets(cid); c["exams"] += ex; c["problems"] += ps
         (ROOT / "data" / f"{cid}.js").write_text("(window.COURSES ||= {})." + cid + " = " + json.dumps(c, ensure_ascii=False, indent=0) + ";\n")
         print(cid, len(c["exams"]), "set", len(c["problems"]), "soru")
     print("\n".join(x for r in res for x in r[2]))

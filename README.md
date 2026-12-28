@@ -8,6 +8,7 @@ FAU / KWARC derslerinin ([kaynak](https://kwarc.info/teaching/)) çıkmış sın
 - **Konular:** kısa özet, ders notu ve slaytların ilgili sayfaları, o konudan çıkmış sorular.
 - **Sınavlar ve ödevler:** sınavı baştan sona, istersen süre tutarak çöz.
 - **Tüm sorular:** konuya ve duruma göre süz, karışık sırada çalış.
+- **Sınav analizi:** AI 1 ve SMAI sınavlarında hangi konu hangi soruda çıkmış, puan dağılımı ve her konudan 5 ekstra soru (5 deneme sınavı olarak da çözülür).
 - Cevap yalnızca "Cevabı göster"e (ya da `C` tuşuna) basınca görünür.
 - Notların ve ilerlemen tarayıcıda (localStorage) saklanır; başka tarayıcıya taşınmaz.
 
@@ -20,4 +21,4 @@ FAU / KWARC derslerinin ([kaynak](https://kwarc.info/teaching/)) çıkmış sın
 | `materials/` | İndirilen özgün PDF'ler |
 | `tools/` | Verileri yeniden üretmek için: `pip install pymupdf pillow && python3 tools/build.py` |
 
-Konu özetleri (`tools/notes.html`) bu site için yazıldı, resmi ders materyali değildir. Diğer materyalin hakları sahiplerine aittir.
+Konu özetleri (`tools/notes.html`), analiz metinleri (`tools/analysis.py`) ve ekstra sorular (`tools/practice_ai.py`, `tools/practice_smai.py`) bu site için yazıldı, resmi ders materyali değildir. Diğer materyalin hakları sahiplerine aittir.
