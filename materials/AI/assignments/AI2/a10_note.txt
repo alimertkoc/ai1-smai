@@ -1,0 +1,3 @@
+A10 and A11 are published ahead of time.
+If the lecture progresses more slowly than expected, some questions (especially A10.4) may not be covered by the lecture yet at homework time.
+In that case, the affected subproblems should be revisited in the following week.

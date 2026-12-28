@@ -1,0 +1,281 @@
+<!--ai-prolog-->
+<ul>
+<li><b>Program</b> = olgular (<code>human(peter).</code>) + kurallar (<code>baş :- gövde.</code>). Değişkenler büyük harfle, sabitler küçük harfle başlar. <code>_</code> anonim değişkendir.</li>
+<li><b>Arama yöntemi:</b> cümleler yukarıdan aşağıya, alt hedefler soldan sağa denenir. Bu, <i>backtracking</i> yapan bir depth-first search'tür. Bu yüzden cümle sırası sonlanmayı etkiler: sol özyinelemeli kural önce gelirse sonsuz döngü oluşur.</li>
+<li><b>Listeler:</b> <code>[H|T]</code>, boş liste <code>[]</code>. Kalıp hep aynıdır: boş liste için taban durum, <code>[H|T]</code> için özyineleme.</li>
+<li><b>Aritmetik:</b> <code>X is Y+1</code> hesaplar ve sağ tarafın bağlı olmasını ister. <code>=</code> yalnızca unification yapar.</li>
+<li><b>Mantıksal okuma:</b> kural bir Horn cümlesidir. Mantıken türetilebilen bir şeyi Prolog, sonsuz dala girdiği için bulamayabilir.</li>
+</ul>
+<pre>append([],L,L).
+append([H|T],L,[H|R]) :- append(T,L,R).
+reverse([],[]).
+reverse([H|T],R) :- reverse(T,S), append(S,[H],R).</pre>
+<p><b>Sınavda:</b> verilen programın ne hesapladığını açıkla, sorgu sonucunu sırasıyla yaz, cümle sırası değişince ne olur, kısa bir yüklem yaz.</p>
+<!--ai-agents-->
+<ul>
+<li><b>Agent function</b> algı dizilerini eylemlere eşler. <b>Agent program</b> bunu mimari üzerinde gerçekleştirir.</li>
+<li><b>Rasyonel ajan:</b> eldeki algı dizisi ve bilgiyle performans ölçüsünün <i>beklenen</i> değerini en büyütür. Rasyonel olmak her şeyi bilmek değildir.</li>
+<li><b>PEAS:</b> Performance measure, Environment, Actuators, Sensors.</li>
+<li><b>Ortam türleri:</b> fully / partially observable, deterministic / stochastic, episodic / sequential, static / dynamic, discrete / continuous, single / multi-agent.</li>
+<li><b>Ajan türleri:</b> simple reflex, model-based (iç durum tutar), goal-based, utility-based, learning.</li>
+<li><b>Durum gösterimi:</b> atomic (arama), factored (CSP, önermeler mantığı), structured (birinci derece mantık).</li>
+</ul>
+<!--ai-search-->
+<p><b>Search problem</b> ⟨S, A, T, I, G⟩: durumlar, eylemler, geçiş modeli T(a,s) ⊆ S, başlangıç durumları I, hedef durumlar G. Deterministik olması için |T(a,s)| ≤ 1 ve |I| = 1 gerekir. Çözüm, I'dan G'ye götüren eylem dizisidir.</p>
+<table><tr><th>Strateji</th><th>Fringe</th><th>Tam mı?</th><th>Optimal mi?</th><th>Zaman / bellek</th></tr>
+<tr><td>BFS</td><td>FIFO</td><td>b sonluysa</td><td>adım maliyetleri eşitse</td><td>O(b<sup>d</sup>) / O(b<sup>d</sup>)</td></tr>
+<tr><td>UCS</td><td>en küçük g(n)</td><td>adımlar ≥ ε &gt; 0 ise</td><td>evet</td><td>g(n) ≤ C* olan düğümler</td></tr>
+<tr><td>DFS</td><td>LIFO</td><td>sonsuz dallarda hayır</td><td>hayır</td><td>O(b<sup>m</sup>) / O(b·m)</td></tr>
+<tr><td>IDS</td><td>artan derinlik sınırı</td><td>evet</td><td>adım maliyetleri eşitse</td><td>O(b<sup>d</sup>) / O(b·d)</td></tr>
+<tr><td>Greedy</td><td>en küçük h(n)</td><td>genelde hayır</td><td>hayır</td><td>O(b<sup>m</sup>)</td></tr>
+<tr><td>A*</td><td>en küçük g(n)+h(n)</td><td>evet*</td><td>h admissible ise (tree search)</td><td>üstel olabilir</td></tr></table>
+<p class="mute">* Dallanma sonlu ve adım maliyetleri ≥ ε &gt; 0 ise. b: dallanma, d: en sığ çözümün derinliği, m: en büyük derinlik.</p>
+<ul>
+<li><b>Admissible:</b> h(n) ≤ h*(n), yani gerçek maliyeti asla fazla tahmin etmez. <b>Consistent:</b> h(n) ≤ c(a) + h(n′). Hedefte h = 0 iken consistent olan admissible'dır.</li>
+<li><b>Dominance:</b> ikisi de admissible ve h₂ ≥ h₁ ise h₂ tercih edilir. Admissible sezgiseller genelde <i>relaxed problem</i>'in tam çözümünden elde edilir.</li>
+<li><b>Local search:</b> hill climbing yerel tepelerde takılır. Simulated annealing, beam search ve genetic algorithms bunu hafifletir.</li>
+</ul>
+<p><b>Sınavda:</b> çizge üzerinde genişletme sırası neredeyse her sınavda var. Aynı düğümün farklı yollardan yeniden görünmesine ve soruda verilen eşitlik bozma kuralına dikkat et.</p>
+<!--ai-games-->
+<ul>
+<li><b>Varsayımlar:</b> iki oyunculu, sıfır toplamlı, sırayla oynanan, deterministik, tam bilgili oyunlar.</li>
+<li><b>Minimax:</b> Max düğümü çocukların en büyüğünü, Min düğümü en küçüğünü alır. Rakibin en iyi oynadığı varsayılır. DFS ile çalışır: zaman O(b<sup>m</sup>), bellek O(b·m).</li>
+<li><b>Evaluation function:</b> derinlik sınırında duruma tahmini değer verir. <b>Horizon problem</b>'e karşı <i>quiescence search</i> kullanılır.</li>
+<li><b>αβ-pruning:</b> α, Max'ın yol üzerinde garantilediği değer; β, Min'in garantilediği değerdir. Min düğümünde değer ≤ α ya da Max düğümünde değer ≥ β olunca kalan çocuklar budanır. Kökün değeri değişmez.</li>
+<li><b>Sıralama önemlidir:</b> en iyi hamleler önce denenirse O(b<sup>m/2</sup>), yani aynı sürede iki kat derinlik.</li>
+<li><b>MCTS:</b> selection, expansion, simulation, backpropagation. Seçimde exploitation ile exploration dengelenir (UCT).</li>
+</ul>
+<p><b>Sınavda:</b> eksik düğüm değerlerini doldur, belirli bir hamleyi seçtiren değerleri bul, budanan düğümleri listele. Her düğümde (α, β) çiftini yazarak ilerle.</p>
+<!--ai-csp-->
+<ul>
+<li><b>CSP</b> ⟨V, D, C⟩: değişkenler, alanlar, kısıtlar. Kısıtların hepsi unary ya da binary ise <i>binary CSP</i>; constraint network böyle gösterilir.</li>
+<li><b>Atama:</b> <i>partial</i> bazı, <i>total</i> tüm değişkenlere değer verir. <i>Consistent</i>, değer verilmiş değişkenler arasındaki hiçbir kısıtı bozmaz. <b>Çözüm = total + consistent.</b> Consistent bir kısmi atama çözüme genişletilemeyebilir.</li>
+<li><b>Backtracking sıralaması:</b> değişken için <i>MRV</i> (en az değeri kalan), eşitlikte <i>degree</i>; değer için <i>least constraining value</i>.</li>
+<li><b>Forward checking:</b> atanmış bir değişkenle çelişen değerleri komşuların alanından siler.</li>
+<li><b>Arc consistency:</b> u, v'ye göre tutarlıdır ancak ve ancak her d ∈ D<sub>u</sub> için D<sub>v</sub>'de uygun bir değer varsa. Yönlüdür. Forward checking'den güçlüdür.</li>
+<li><b>AC-3:</b> alanı küçülen u için, u'ya bağlı diğer çiftleri yeniden kuyruğa koyar. O(m·k³); m kısıt sayısı, k en büyük alan.</li>
+<li><b>Yapı:</b> bağlantısız bileşenler ayrı çözülür. Acyclic constraint graph O(n·k²) sürede çözülür. <i>Cutset conditioning</i> çizgeyi ağaca indirir.</li>
+<li><b>SAT'a çeviri:</b> her (X, d) için bir önerme değişkeni; "en az bir", "en çok bir" ve kısıt cümleleri.</li>
+</ul>
+<!--ai-prop-->
+<ul>
+<li><b>Anlam:</b> atama φ formüle T ya da F verir. <i>Satisfiable</i>: bazı φ sağlar. <i>Valid</i>: hepsi sağlar. <i>Falsifiable</i>: bazıları bozar. <i>Unsatisfiable</i>: hiçbiri sağlamaz. A geçerlidir ancak ve ancak ¬A sağlanamazsa.</li>
+<li><b>Entailment</b> H ⊨ A anlamsal, <b>derivability</b> H ⊢ A sözdizimseldir. <i>Soundness</i>: ⊢ ise ⊨. <i>Completeness</i>: ⊨ ise ⊢.</li>
+<li><b>Natural deduction:</b> her bağlaç için introduction ve elimination kuralı. A ⇒ B için A'yı varsay, B'yi türet, varsayımı kapat.</li>
+<li><b>Tableau:</b> A'yı kanıtlamak için A<sup>F</sup> ile başla. Bütün dallar kapanırsa (aynı atom hem T hem F) A geçerlidir. Saturated ve açık bir dal, bir karşı model verir.</li>
+<li><b>Resolution:</b> ¬A'yı CNF'e çevir, cümleleri çözümle, boş cümle □ çıkarsa A geçerlidir.</li>
+<li><b>DPLL:</b> önce <i>unit propagation</i>, sonra <i>splitting</i>. Birim kalmadıkça değişken seçilip T ve F denenir.</li>
+</ul>
+<p>Dallanan tableau kuralları: (A∧B)<sup>F</sup>, (A∨B)<sup>T</sup>, (A⇒B)<sup>T</sup>. Diğerleri aynı dala iki formül ekler.</p>
+<!--ai-fol-->
+<ul>
+<li><b>Signature:</b> fonksiyon sembolleri (0-li olanlar sabit) ve yüklem sembolleri, arity'leriyle. <b>Term</b> bireyi, <b>formül</b> doğruluk değerini gösterir.</li>
+<li><b>Model</b> ⟨D, I⟩: boş olmayan evren ve yorum. Değişken ataması φ serbest değişkenlere evrenden değer verir.</li>
+<li><b>Modelleme kalıbı:</b> "her P, Q'dur" ∀x. P(x) ⇒ Q(x); "bazı P, Q'dur" ∃x. P(x) ∧ Q(x). İkisini karıştırmak klasik hatadır.</li>
+<li><b>Substitution:</b> bağlı değişken yakalanmamalıdır. Gerekirse bağlı değişkeni yeniden adlandır.</li>
+<li><b>ND kuralları:</b> ∀I'da değişken açık varsayımlarda serbest geçmemeli. ∃E'de yeni bir sabit kullanılır.</li>
+<li><b>Free-variable tableau:</b> ∀<sup>T</sup> yeni bir metavariable, ∀<sup>F</sup> Skolem terimi f(X₁,…,Xₙ) üretir; X'ler formüldeki serbest değişkenlerdir. Dallar unification ile kapanır ve ikame bütün tabloya uygulanır.</li>
+<li><b>Unification:</b> f(s̄) = f(t̄) ayrıştır; farklı baş semboller başarısızdır; X = t'yi yerine koy; X, t içinde geçiyorsa başarısızdır (<i>occurs check</i>). Sonuç <i>most general unifier</i>'dır.</li>
+<li><b>Resolution:</b> CNF'e çevir, varoluşsalları Skolem ile kaldır, cümlelerdeki değişkenleri ayır, birleştirip çözümle.</li>
+</ul>
+<p>Birinci derece mantıkta geçerlilik yalnızca semi-decidable'dır.</p>
+<!--ai-kr-->
+<ul>
+<li><b>Semantic network:</b> isa ve inst kenarlarıyla kalıtım. Mantıksal karşılığı description logic'tir.</li>
+<li><b>TBox</b> kavram aksiyomlarını (C ⊑ D, C ≡ D), <b>ABox</b> bireylerle ilgili savları (a : C, a R b) tutar.</li>
+<li><b>ALC kavramları:</b> ⊤, ⊥, atomik, C̄ (değil), C ⊓ D, C ⊔ D, ∃R.C, ∀R.C.</li>
+</ul>
+<table><tr><th>ALC</th><th>Birinci derece mantık (x için)</th></tr>
+<tr><td>C ⊓ D</td><td>C(x) ∧ D(x)</td></tr><tr><td>∃R.C</td><td>∃y. R(x,y) ∧ C(y)</td></tr><tr><td>∀R.C</td><td>∀y. R(x,y) ⇒ C(y)</td></tr><tr><td>C ⊑ D</td><td>∀x. C(x) ⇒ D(x)</td></tr></table>
+<ul>
+<li>∀R.C, hiç R-ardılı olmayan bireyde de doğrudur. "Yalnızca" ile "en az bir"i ayır.</li>
+<li><b>Tableau:</b> önce negation normal form. ⊓ iki kavramı ekler, ⊔ dallandırır, ∃R.C yeni bir y ile xRy ve y:C ekler, ∀R.C var olan her R-ardılına C ekler. x:C ve x:C̄ dalı kapatır.</li>
+<li><b>Subsumption:</b> C ⊑ D ancak ve ancak C ⊓ D̄ tutarsızsa. ALC'de tutarlılık karar verilebilirdir.</li>
+<li><b>Semantic web:</b> RDF özne-yüklem-nesne üçlüleri, OWL ontoloji dili, SPARQL sorgu dili.</li>
+</ul>
+<!--ai-planning-->
+<ul>
+<li><b>STRIPS görevi</b> ⟨P, A, I, G⟩: olgular, eylemler, başlangıç, hedef. Eylem = precondition, add list, delete list.</li>
+<li><b>Uygulama:</b> pre(a) ⊆ s ise yeni durum (s \ del(a)) ∪ add(a). Hedefe G ⊆ s olduğunda ulaşılır.</li>
+<li>Durumda yazmayan olgu yanlıştır. "Değil" koşulu gerekiyorsa ayrı bir olgu tanımla, örneğin <code>free(gripper)</code>.</li>
+<li><b>Karmaşıklık:</b> PlanEx (plan var mı) ve PlanLen (en çok B uzunluğunda plan var mı) PSPACE-complete.</li>
+<li><b>Relaxation:</b> sezgisel üretmek için problemi kolaylaştır. Çok gevşetirsen bilgi kalmaz, az gevşetirsen hesaplaması pahalıdır.</li>
+<li><b>Delete relaxation:</b> delete listeleri boşaltılır. <b>h⁺</b> bu gevşetilmiş görevin en kısa plan uzunluğudur; admissible'dır ama hesaplaması NP-hard. <i>Only-adds</i> ayrıca önkoşulları da atar.</li>
+<li><b>Partial order planning:</b> <i>causal link</i> S –p→ T, S'nin T için p'yi sağladığını söyler. p'yi silen adım link'i <i>clobber</i> eder; <i>demotion</i> onu S'den önceye, <i>promotion</i> T'den sonraya koyar. Plan, açık önkoşul ve tehdit kalmayınca tamamdır.</li>
+<li><b>Gerçek dünya:</b> belief state, conditional plan, sensorless planning, execution monitoring ve replanning.</li>
+</ul>
+<!--ai-prob-->
+<ul>
+<li><b>Temel eşitlikler:</b> P(a ∨ b) = P(a) + P(b) − P(a,b); P(a|b) = P(a,b) / P(b).</li>
+<li><b>Product / chain rule:</b> P(a,b) = P(a|b)·P(b).</li>
+<li><b>Marginalization:</b> P(x) = Σ<sub>y</sub> P(x,y) = Σ<sub>y</sub> P(x|y)·P(y).</li>
+<li><b>Bayes:</b> P(a|b) = P(b|a)·P(a) / P(b). Payda genelde P(b|a)P(a) + P(b|¬a)P(¬a) ile bulunur.</li>
+<li><b>Normalization:</b> P(X|e) = α·P(X,e). α, toplam 1 olacak şekilde seçilir.</li>
+<li><b>Bağımsızlık:</b> P(a,b) = P(a)P(b). <b>Koşullu bağımsızlık:</b> P(a,b|c) = P(a|c)P(b|c). Biri diğerini gerektirmez.</li>
+<li><b>Naive Bayes:</b> P(C, e₁…eₙ) = P(C)·∏ P(eᵢ|C).</li>
+</ul>
+<p><b>Sınavda:</b> metindeki sayıların hangi olasılık olduğunu yaz, Bayes ile hesapla, tablodan toplama yap, küçük bir Python fonksiyonunun hangi olasılık işlemi olduğunu söyle. P(a|¬b) ile P(¬a|b)'yi karıştırma: P(¬a|b) = 1 − P(a|b), ama P(a|¬b) ayrı bir bilgidir.</p>
+<!--ai-bayesnet-->
+<ul>
+<li><b>Bayes ağı:</b> DAG + her düğüm için P(X | Parents(X)). Tam dağılım: P(x₁…xₙ) = ∏ P(xᵢ | parents(Xᵢ)).</li>
+<li><b>Bağımsızlık:</b> düğüm, ebeveynleri verildiğinde torunu olmayan düğümlerden koşullu bağımsızdır. <b>Markov blanket</b> (ebeveynler, çocuklar, çocukların diğer ebeveynleri) verilince geri kalan her şeyden bağımsızdır.</li>
+<li><b>Kurma:</b> değişkenleri sırala (nedenler önce), her birine öncekilerden yalnızca doğrudan etkili olanları ebeveyn yap. Kötü sıralama gereksiz kenar üretir.</li>
+<li><b>Boyut:</b> Boolean düğümde k ebeveyn için 2<sup>k</sup> bağımsız sayı. Tam tabloda 2<sup>n</sup> − 1.</li>
+<li><b>Çıkarım:</b> query X, evidence e, hidden y: P(X|e) = α Σ<sub>y</sub> P(X,e,y). Çarpanları toplamın dışına al. <i>Variable elimination</i> ara sonuçları saklar.</li>
+<li><b>Özel düğümler:</b> <i>deterministic</i> düğümün değeri ebeveynlerden kesin çıkar. <i>Noisy-or</i>: P(¬x|ebeveynler) = ∏ qᵢ, doğru olan nedenler üzerinden.</li>
+<li>Genel çıkarım NP-hard'dır; <i>polytree</i>'lerde ağ boyutunda doğrusaldır.</li>
+</ul>
+<!--ai-decisions-->
+<ul>
+<li><b>Beklenen fayda:</b> EU(a|e) = Σ<sub>s′</sub> P(Result(a)=s′ | a,e)·U(s′). <b>MEU ilkesi:</b> EU'yu en büyüten eylemi seç.</li>
+<li><b>Rasyonel tercihler:</b> orderability, transitivity, continuity, substitutability, monotonicity, decomposability. Bunlar sağlanırsa tercihleri temsil eden bir U vardır; pozitif afin dönüşüme kadar tektir.</li>
+<li>Geçişsiz tercihleri olan ajan "para pompası" olur: döngüde sürekli ödeme yaptırılabilir.</li>
+<li><b>Paranın faydası</b> genelde içbükeydir: risk averse. Beklenen para ile beklenen fayda aynı şey değildir.</li>
+<li><b>Decision network:</b> chance (oval), action (dikdörtgen), utility (elmas) düğümleri. Her eylem için olasılıkları hesapla, EU'yu bul, en büyüğü seç.</li>
+<li><b>Value of information:</b> VPI(E) = (Σ<sub>e</sub> P(e)·max<sub>a</sub> EU(a|e)) − max<sub>a</sub> EU(a). Negatif olmaz. Karar değişmeyecekse sıfırdır.</li>
+<li><b>Dominance:</b> strict ve stochastic dominance, çok nitelikli seçimlerde seçenek elemeye yarar.</li>
+</ul>
+<!--ai-hmm-->
+<ul>
+<li><b>Markov property</b> (birinci derece): X<sub>t</sub> yalnızca X<sub>t−1</sub>'e bağlıdır. <b>Sensor Markov property:</b> E<sub>t</sub> yalnızca X<sub>t</sub>'ye bağlıdır. <b>Stationary:</b> modeller zamanla değişmez.</li>
+<li><b>Matrisler:</b> T<sub>ij</sub> = P(X<sub>t</sub>=j | X<sub>t−1</sub>=i). O<sub>t</sub>, köşegeninde P(e<sub>t</sub> | X<sub>t</sub>=i) olan köşegen matris.</li>
+</ul>
+<table><tr><th>Görev</th><th>Sorulan</th><th>Hesap</th></tr>
+<tr><td>Filtering</td><td>P(X<sub>t</sub> | e<sub>1:t</sub>)</td><td>f<sub>1:t+1</sub> = α·O<sub>t+1</sub>·T<sup>⊤</sup>·f<sub>1:t</sub></td></tr>
+<tr><td>Prediction</td><td>P(X<sub>t+k</sub> | e<sub>1:t</sub>)</td><td>kanıtsız, yalnızca T<sup>⊤</sup> ile çarp</td></tr>
+<tr><td>Smoothing</td><td>P(X<sub>k</sub> | e<sub>1:t</sub>), k &lt; t</td><td>α·f<sub>1:k</sub> × b<sub>k+1:t</sub>, b<sub>k+1:t</sub> = T·O<sub>k+1</sub>·b<sub>k+2:t</sub></td></tr>
+<tr><td>Most likely explanation</td><td>argmax P(x<sub>1:t</sub> | e<sub>1:t</sub>)</td><td>Viterbi: toplam yerine max</td></tr></table>
+<ul><li>En olası dizi, her adımın ayrı ayrı en olası durumu olmak zorunda değildir.</li>
+<li>Gelecek tahmini ilerledikçe dağılım <i>stationary distribution</i>'a yaklaşır (uygun zincirlerde).</li>
+<li>HMM'de durum tek ayrık değişkendir. <b>Dynamic Bayesian network</b> durumu birden çok değişkene böler.</li></ul>
+<!--ai-mdp-->
+<ul>
+<li><b>MDP</b> ⟨S, A, T, s₀, R⟩: durumlar, eylemler, geçiş modeli P(s′|s,a), başlangıç durumu, ödül R(s). Çözüm bir eylem dizisi değil, <b>policy</b> π : S → A'dır.</li>
+<li><b>Discount</b> γ ∈ [0,1]: U([s₀,s₁,…]) = Σ γ<sup>t</sup> R(s<sub>t</sub>). γ &lt; 1 sonsuz dizilerde faydayı sonlu tutar.</li>
+<li><b>Bellman equation:</b> U(s) = R(s) + γ·max<sub>a</sub> Σ<sub>s′</sub> P(s′|s,a)·U(s′).</li>
+<li><b>Value iteration:</b> bu eşitliği güncelleme olarak yinele. γ &lt; 1 iken tek çözüme yakınsar.</li>
+<li><b>Policy iteration:</b> <i>evaluation</i> (max yok, sabit π ile doğrusal denklem sistemi), ardından <i>improvement</i>. Policy değişmeyince dur.</li>
+<li><b>En iyi policy:</b> π*(s) = argmax<sub>a</sub> Σ<sub>s′</sub> P(s′|s,a)·U(s′).</li>
+<li><b>POMDP:</b> durum gözlenemez, sensor model eklenir. Belief state'ler üzerinde bir MDP'ye çevrilir.</li>
+</ul>
+<p><b>Sınavda:</b> verilen durumu MDP olarak yaz. Geçiş modelinde kenarları, başarısız hareketi ve hedef durumu unutma; her (s,a) için olasılıklar 1'e toplanmalı.</p>
+<!--ai-learning-->
+<ul>
+<li><b>Inductive learning problem</b> ⟨H, f⟩: hipotez uzayı H, hedef f'nin örnekleri. f ∈ H ise <i>realizable</i>. <b>Ockham's razor:</b> tutarlı olanların en basiti.</li>
+<li><b>Entropy:</b> I(⟨p₁…pₙ⟩) = −Σ pᵢ log₂ pᵢ. Eşit iki sonuç 1 bit, kesin sonuç 0.</li>
+<li><b>Information gain:</b> Gain(A) = I(önce) − Σ<sub>k</sub> P(A=k)·I(A=k). Decision tree en büyük gain'i seçer.</li>
+<li><b>Overfitting:</b> eğitimde iyi, yeni veride kötü. Çareler: pruning, regularization, cross-validation, early stopping.</li>
+<li><b>Loss:</b> L₁ = |y−ŷ|, L₂ = (y−ŷ)², L<sub>0/1</sub>. <i>Empirical loss</i> örneklerdeki ortalama, <i>generalization loss</i> dağılım üzerindeki beklenendir.</li>
+<li><b>Linear regression:</b> kare hatayı en küçült; tek çözümlü kapalı form ya da gradient descent wᵢ ← wᵢ − α·∂Loss/∂wᵢ.</li>
+<li><b>Sınıflandırma:</b> hard threshold için perceptron kuralı wᵢ ← wᵢ + α(y − h(x))·xᵢ. Sigmoid türevlenebilir, gradient descent'e uygundur.</li>
+<li><b>SVM:</b> maximum margin separator; yalnızca support vector'lar belirler. Kernel, veriyi açıkça dönüştürmeden doğrusal olmayan ayrım sağlar.</li>
+<li><b>Neural network:</b> tek katman yalnızca doğrusal ayrılabilirleri öğrenir, XOR için gizli katman gerekir. Back-propagation hatayı çıkıştan geriye dağıtır.</li>
+<li><b>Statistical learning:</b> Bayesian öğrenme bütün hipotezleri ağırlıklar. MAP en büyük P(d|h)P(h)'yi, ML en büyük P(d|h)'yi alır. Uniform prior'da MAP = ML.</li>
+<li><b>Knowledge in learning:</b> hipotezler mantık formülüdür. False negative'de genelleştir, false positive'de özelleştir. Inductive logic programming Horn cümleleri öğrenir.</li>
+<li><b>Reinforcement learning:</b> passive (policy sabit, fayda öğrenilir), active (exploration ile exploitation dengesi).</li>
+</ul>
+<!--ai-nlp-->
+<ul>
+<li><b>Ambiguity:</b> lexical, syntactic, semantic. Doğal dilin asıl zorluğu budur.</li>
+<li><b>n-gram modeli:</b> P(c<sub>i</sub> | c<sub>1:i−1</sub>) ≈ P(c<sub>i</sub> | c<sub>i−n+1:i−1</sub>). Trigram için sayım: count(abc) / count(ab). Görülmemişler için smoothing. <i>Perplexity</i> küçükse model daha iyidir.</li>
+<li><b>Information retrieval:</b> precision = bulunan ilgili / bulunan; recall = bulunan ilgili / ilgili.</li>
+<li><b>tf-idf:</b> tf(t,d) terimin belgedeki sıklığı, idf(t,D) = log(|D| / t'yi içeren belge sayısı). Her belgede geçen sözcüğün idf'si 0'dır. Benzerlik: cosine = (x·y) / (|x||y|). Logaritma tabanı ve tf tanımını soruya göre kullan.</li>
+<li><b>POS tagging</b> bir HMM problemidir: etiketler gizli durum, sözcükler gözlem.</li>
+<li><b>PCFG:</b> her nonterminal için kural olasılıkları 1'e toplanır. Ağacın olasılığı kullanılan kuralların çarpımı, cümleninki ağaçların toplamıdır. <i>Treebank</i>'ten sayarak öğrenilir.</li>
+<li><b>Word embeddings:</b> CBOW bağlamdan sözcüğü, skip-gram sözcükten bağlamı tahmin eder. Benzer sözcükler yakın vektör alır.</li>
+<li><b>Seq2seq:</b> RNN encoder cümleyi vektöre çevirir, decoder üretir. <i>Attention</i>, decoder'ın her adımda ilgili girdi konumlarına bakmasını sağlar. <i>Transformer</i> özyineleme yerine self-attention ve positional embedding kullanır.</li>
+</ul>
+<!--smai-nat-->
+<ul>
+<li><b>Unary sayılar:</b> o sıfırdır, s(n) ardıldır. 3 = s(s(s(o))).</li>
+<li><b>Peano aksiyomları:</b> (P1) o bir doğal sayıdır. (P2) Her n'nin ardılı s(n) doğal sayıdır. (P3) o hiçbir sayının ardılı değildir. (P4) Farklı sayıların ardılları farklıdır. (P5) Tümevarım: o'da geçerli ve n'den s(n)'ye taşınan özellik bütün sayılarda geçerlidir.</li>
+<li><b>Toplama:</b> n ⊕ o = n, m ⊕ s(n) = s(m ⊕ n).</li>
+<li><b>Çarpma:</b> n ⊙ o = o, n ⊙ s(m) = n ⊕ (n ⊙ m).</li>
+<li>İşlem tanımlarında tek bir taban eşitliği ve daha küçük argümana giden tek bir adım eşitliği vardır. Hesaplarken her adımda hangi eşitliği kullandığını göster.</li>
+</ul>
+<p><b>Tümevarım şablonu:</b> 1) hangi değişken üzerinde olduğunu yaz, 2) base case n = o, 3) step case: P(n) varsay (<i>induction hypothesis</i>), P(s(n)) göster ve hipotezi kullandığın yeri belirt.</p>
+<!--smai-mathtalk-->
+<table><tr><th>Gösterim</th><th>Okunuş</th></tr>
+<tr><td>∀x.A</td><td>her x için A</td></tr><tr><td>∃x.A</td><td>A'yı sağlayan bir x vardır</td></tr><tr><td>∃¹x.A</td><td>tam olarak bir x vardır</td></tr><tr><td>A ∧ B, A ∨ B, ¬A</td><td>ve, ya da (kapsayıcı), değil</td></tr><tr><td>A ⇒ B</td><td>A ise B; A yanlışsa doğrudur</td></tr><tr><td>A ⇔ B (iff)</td><td>ancak ve ancak</td></tr></table>
+<ul>
+<li><b>Olumsuzlama:</b> ¬∀x.A ≡ ∃x.¬A, ¬∃x.A ≡ ∀x.¬A, ¬(A ⇒ B) ≡ A ∧ ¬B.</li>
+<li><b>Niceleyici sırası</b> önemlidir: ∀x.∃y ile ∃y.∀x farklıdır.</li>
+<li><b>Tanım türleri:</b> simple (:=), pattern (f(x) := …), implicit (tek nesneyi betimleme; varlık ve teklik gerekir).</li>
+<li><b>İspat yöntemleri:</b> "A ise B" için A'yı varsay; contradiction için ¬A'yı varsayıp çelişki bul; case analysis; tümevarım.</li>
+<li><b>Çürütme:</b> ∀x.A için tek bir counterexample yeter. ∃ için bir örnek yeter. Örnek vermek ∀ iddiasını kanıtlamaz.</li>
+<li>İspat bulamamak, iddianın yanlış olduğunu göstermez.</li>
+</ul>
+<!--smai-sets-->
+<ul>
+<li>A ∪ B := {x | x∈A ∨ x∈B}, A ∩ B := {x | x∈A ∧ x∈B}, A \ B := {x | x∈A ∧ x∉B}, A×B := {(a,b) | a∈A ∧ b∈B}, P(A) := {S | S ⊆ A}. #(P(A)) = 2<sup>#(A)</sup>.</li>
+<li>Küme eşitliğini iki yönde göster: A ⊆ B ve B ⊆ A.</li>
+</ul>
+<table><tr><th>Bağıntı R ⊆ A×A</th><th>Koşul</th></tr>
+<tr><td>reflexive</td><td>her a için (a,a) ∈ R</td></tr><tr><td>symmetric</td><td>(a,b) ∈ R ise (b,a) ∈ R</td></tr><tr><td>antisymmetric</td><td>(a,b), (b,a) ∈ R ise a = b</td></tr><tr><td>transitive</td><td>(a,b), (b,c) ∈ R ise (a,c) ∈ R</td></tr></table>
+<ul>
+<li><b>Equivalence relation:</b> reflexive, symmetric, transitive. Kümeyi [x]<sub>R</sub> sınıflarına ayırır; S/R bölüm kümesidir. İki sınıf ya aynıdır ya ayrıktır.</li>
+<li><b>Partial order:</b> reflexive, antisymmetric, transitive. <b>Linear:</b> ayrıca her iki eleman karşılaştırılabilir.</li>
+<li><b>Fonksiyon:</b> her x için en çok bir y (partial), tam olarak bir y (total).</li>
+<li><b>Injective:</b> f(x)=f(y) ise x=y. <b>Surjective:</b> her y'ye ulaşılır. <b>Bijective:</b> ikisi birden; ters fonksiyon vardır.</li>
+<li><b>Cardinality:</b> A sonludur ancak ve ancak bir n için {0,…,n−1} ile bijection varsa. ℕ ile bijection varsa countably infinite.</li>
+<li>Reflexivity hangi küme üzerinde olduğuna bağlıdır. Alt küme alınca bozulabilir.</li>
+</ul>
+<!--smai-sml-->
+<pre>fun len nil = 0
+  | len (_::t) = 1 + len t;
+
+datatype btree = leaf | node of int * btree * btree;
+fun sum leaf = 0
+  | sum (node(n,l,r)) = n + sum l + sum r;</pre>
+<ul>
+<li><b>Tipler:</b> <code>int, bool, string, unit</code>, çarpım <code>int * bool</code>, liste <code>'a list</code>, fonksiyon <code>int -&gt; int</code>. <code>''a</code> eşitlik karşılaştırılabilen tiptir.</li>
+<li><b>Listeler:</b> <code>nil</code> ve <code>::</code>. <code>x::xs</code> eleman ekler, <code>xs @ ys</code> iki listeyi birleştirir. Negatif sayı <code>~1</code>.</li>
+<li><b>Curried</b> <code>fun f x y</code> tipi <code>'a -&gt; 'b -&gt; 'c</code>; <b>Cartesian</b> <code>fun f (x,y)</code> tipi <code>'a * 'b -&gt; 'c</code>.</li>
+<li><b>Higher-order:</b> <code>map f l</code>, <code>List.filter p l</code>, <code>foldl f start l</code>, <code>foldr f start l</code>. Fold'a verilen f, <code>(eleman, biriken)</code> çifti alır.</li>
+<li><code>foldl (op ::) nil l</code> listeyi ters çevirir, <code>foldr (op ::) nil l</code> aynen verir.</li>
+<li><b>Exceptions:</b> <code>exception E;</code>, <code>raise E</code>, <code>ifade handle E =&gt; değer</code>.</li>
+<li><b>Tail recursion:</b> özyinelemeli çağrı son işlemse yığın büyümez. Biriktirici argüman kullan.</li>
+</ul>
+<p><b>Sınavda:</b> tipi yaz, küçük bir özyinelemeli fonksiyon yaz, fold ile yazılıp yazılamayacağını göster. Her kalıbı (özellikle <code>nil</code>) kapsa.</p>
+<!--smai-graphs-->
+<ul>
+<li><b>Graph</b> ⟨V, E⟩. Undirected: kenarlar {u,v} kümeleri. Directed: E ⊆ V×V, sıralı çiftler.</li>
+<li><b>indeg(v)</b> gelen, <b>outdeg(v)</b> çıkan kenar sayısı. indeg 0: <i>initial (source)</i>; outdeg 0: <i>terminal (sink)</i>.</li>
+<li><b>Isomorphism:</b> düğümler arasında kenarları iki yönde koruyan bijection. Labeled graph'ta etiketler ayrıca verilir.</li>
+<li><b>Path:</b> ardışık düğümleri kenarla bağlı dizi. Uzunluğu kenar sayısıdır. Başı ve sonu aynıysa cyclic. <b>DAG:</b> döngüsüz yönlü çizge.</li>
+<li><b>Tree:</b> tek bir kökü (indeg 0) olan, diğer her düğümün indegree'si 1 olan DAG.</li>
+<li>Kökten her düğüme tam olarak bir yol vardır. n düğümlü ağaçta n − 1 kenar bulunur.</li>
+<li><b>Parse / expression tree:</b> iç düğümler işlemler, yapraklar sabit ve değişkenler. Ağaç isomorphism altında korunur, bu yüzden döngülü bir çizgeyle isomorphic olamaz.</li>
+</ul>
+<p><b>Sınavda:</b> çizimi ⟨V, E⟩ olarak kümelerle yaz. Aynı etiket birden çok düğümde geçebilir; o yüzden düğümlere ayrı adlar verip etiketleme fonksiyonu tanımla.</p>
+<!--smai-grammars-->
+<ul>
+<li><b>Alphabet</b> A sonlu küme, A* bütün sonlu diziler (boş dizi ε dahil), <b>formal language</b> L ⊆ A*.</li>
+<li><b>Phrase structure grammar</b> ⟨N, Σ, P, S⟩: nonterminal'ler, terminal'ler, üretim kuralları, başlangıç sembolü. L(G), S'den türetilebilen terminal dizileridir.</li>
+</ul>
+<table><tr><th>Chomsky türü</th><th>Kural biçimi</th><th>Örnek dil</th></tr>
+<tr><td>3 regular</td><td>A → a, A → aB</td><td>a*b*</td></tr><tr><td>2 context-free</td><td>solda tek nonterminal</td><td>aⁿbⁿ</td></tr><tr><td>1 context-sensitive</td><td>kural diziyi kısaltmaz</td><td>aⁿbⁿcⁿ</td></tr><tr><td>0 unrestricted</td><td>kısıt yok</td><td>recursively enumerable</td></tr></table>
+<ul>
+<li><b>Parse tree:</b> kök S, iç düğümler nonterminal, yapraklar soldan sağa cümle. Birden çok parse tree'si olan cümle varsa gramer <i>ambiguous</i>'tur.</li>
+<li><b>Parsing:</b> top-down S'den cümleye, bottom-up cümleden S'ye ilerler.</li>
+<li><b>Concrete grammar</b> karakter dizilerini, <b>abstract / tree grammar</b> ağaçları üretir. Abstract sözdiziminde parantez ve öncelik gerekmez.</li>
+<li><b>XML:</b> iç içe geçmiş etiketli ağaç. <i>Well-formed</i> sözdizimi doğru, <i>valid</i> ayrıca bir şemaya (DTD, XSD, RELAX NG) uyar.</li>
+</ul>
+<!--smai-structures-->
+<ul>
+<li><b>Mathematical structure:</b> adlandırılmış bileşenlerin (kümeler, işlemler) ve aksiyomların birleşimi, örneğin ⟨G, ∘, e⟩. <b>Signature</b> bileşenleri ve tiplerini listeler.</li>
+<li><b>Cebir zinciri:</b> magma ⟨S, ∘⟩, associative olunca semigroup, birim eleman eklenince monoid, her elemanın tersi olunca group. Commutative ise abelian.</li>
+<li><b>Modular theories:</b> yeni teori eskisinden kalıtım alır. Böylece monoid'de kanıtlanan her şey group'ta da geçerlidir.</li>
+<li><b>Transition system</b> ⟨S, A, T⟩ ve <b>abstract reduction system</b> ⟨A, →⟩: aynı yönlü çizge fikrinin farklı adları. <i>Terminating</i>: sonsuz indirgeme zinciri yok. <i>Confluent</i>: ayrılan yollar yeniden birleşir.</li>
+</ul>
+<p><b>Sınavda</b> sana yeni bir yapı ("foobar") tanımlanır. Yöntem: 1) bütün aksiyomları listele, 2) örnek için her birini tek tek denetle, 3) örnek olmadığını göstermek için bozulan tek bir aksiyom ve somut elemanlar ver. Boş ve tek elemanlı kümeyi dene.</p>
+<!--smai-complexity-->
+<ul>
+<li><b>Worst-case time complexity:</b> n boyutundaki girdiler üzerinde en büyük adım sayısı.</li>
+<li><b>f ∈ O(g):</b> bir c &gt; 0 ve n₀ için, her n ≥ n₀'da f(n) ≤ c·g(n). <b>Ω(g)</b> alt sınır, <b>Θ(g)</b> = O(g) ∩ Ω(g).</li>
+<li><b>Sıralama:</b> O(1) ⊂ O(log n) ⊂ O(n) ⊂ O(n log n) ⊂ O(n²) ⊂ O(n³) ⊂ O(2ⁿ) ⊂ O(3ⁿ) ⊂ O(n!) ⊂ O(nⁿ).</li>
+<li>Sabit çarpanlar ve küçük terimler atılır. Logaritma tabanı önemsizdir, ama üstel taban önemlidir: 3ⁿ ∉ O(2ⁿ).</li>
+<li><b>Program için:</b> ardışık parçalar toplanır, iç içe döngüler çarpılır, dallanmada büyük olan alınır.</li>
+<li><b>Özyineleme:</b> çağrı sayısı × çağrı başına iş. <code>@</code> sol listenin uzunluğu kadar sürer; o yüzden her adımda <code>rev t @ [h]</code> yapan ters çevirme O(n²)'dir.</li>
+</ul>
+<p>Karşılaştırmada f(n)/g(n) oranına bak: 0'a gidiyorsa f ∈ O(g) ve f ∉ Ω(g); sabite gidiyorsa Θ; sonsuza gidiyorsa f ∈ Ω(g) ve f ∉ O(g).</p>
